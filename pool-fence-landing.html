@@ -372,25 +372,37 @@ function validate(i){
 }
 
 function collect(){
-  const f = form.elements;
-  const val = n => { const c = form.querySelector('input[name="'+n+'"]:checked'); return c ? c.value : ''; };
+  const selected = name => {
+    const input = form.querySelector('input[name="' + name + '"]:checked');
+    return input ? input.value : '';
+  };
+  const text = name => {
+    const input = form.querySelector('[name="' + name + '"]');
+    if (!input) throw new Error('Missing form field: ' + name);
+    return input.value.trim();
+  };
+  const monthlyInstalls = selected('monthly_installs');
+  const fenceTypes = Array.from(form.querySelectorAll('input[name="fence_types"]:checked')).map(input => input.value);
+  const currentSource = selected('current_source');
+  const adsBefore = selected('ads_before');
+
   return {
-    monthly_installs: val('monthly_installs'),
-    monthly_installations: val('monthly_installs'),
-    fence_types: Array.from(form.querySelectorAll('input[name="fence_types"]:checked')).map(x=>x.value),
-    current_source: val('current_source'),
-    customer_source: val('current_source'),
-    ads_before: val('ads_before'),
-    paid_for_ads_before: val('ads_before'),
-    job_value: val('job_value'),
-    ready_to_start: val('ready_to_start'),
-    challenge: f.challenge.value.trim(),
-    full_name: f.full_name.value.trim(),
-    business_name: f.business_name.value.trim(),
-    email: f.email.value.trim(),
-    phone: f.phone.value.trim(),
-    website: f.website.value.trim(),
-    service_area: f.service_area.value.trim(),
+    monthly_installs: monthlyInstalls,
+    monthly_installations: monthlyInstalls,
+    fence_types: fenceTypes,
+    current_source: currentSource,
+    customer_source: currentSource,
+    ads_before: adsBefore,
+    paid_for_ads_before: adsBefore,
+    job_value: selected('job_value'),
+    ready_to_start: selected('ready_to_start'),
+    challenge: text('challenge'),
+    full_name: text('full_name'),
+    business_name: text('business_name'),
+    email: text('email'),
+    phone: text('phone'),
+    website: text('website'),
+    service_area: text('service_area'),
     submitted_at: new Date().toISOString(),
     page: location.href
   };
