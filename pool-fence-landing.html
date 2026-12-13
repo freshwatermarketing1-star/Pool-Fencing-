@@ -334,7 +334,7 @@ footer{background:var(--navy);color:rgba(255,255,255,.65);border:0;padding:34px 
 
 <script>
 // This is the web address that receives each form submission (a Google Apps Script web app). If you ever redeploy the script, replace this with the new URL.
-const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzDTTz5jlBdWJYjTjGMRgmZXLO86rEirxX_qs2IuyBiqDJYH0OVXphLRx0YrhVwqBuv/exec";
+const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbwclvq-AKNV7Y6Q7JLsc2O2F_MHWdIlwcfUomdnLycB4CsmY9EL76sJC4X9M9x965Nb/exec";
 
 document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -393,21 +393,29 @@ function collect(){
   };
 }
 
-nextBtn.addEventListener('click', function(){
+nextBtn.addEventListener('click', async function(){
   const msg = validate(cur);
   if (msg){ err.textContent = msg; err.style.display = 'block'; return; }
   if (cur < steps.length-1){ show(cur+1); return; }
-  const data = collect();
+
+  nextBtn.disabled = true;
+  nextBtn.textContent = 'Submitting...';
+  err.style.display = 'none';
   try {
-    fetch(FORM_ENDPOINT, {
+    await fetch(FORM_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
-      body: JSON.stringify(data)
-    }).catch(function(){});
-  } catch(e){}
-  document.getElementById('formArea').style.display = 'none';
-  document.getElementById('done').style.display = 'block';
+      body: JSON.stringify(collect())
+    });
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('done').style.display = 'block';
+  } catch (e) {
+    err.textContent = 'We could not send your application. Please check your connection and try again.';
+    err.style.display = 'block';
+    nextBtn.disabled = false;
+    nextBtn.textContent = 'Submit my application';
+  }
 });
 
 backBtn.addEventListener('click', function(){ if (cur>0) show(cur-1); });
