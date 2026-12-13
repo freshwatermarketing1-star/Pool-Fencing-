@@ -376,9 +376,12 @@ function collect(){
   const val = n => { const c = form.querySelector('input[name="'+n+'"]:checked'); return c ? c.value : ''; };
   return {
     monthly_installs: val('monthly_installs'),
+    monthly_installations: val('monthly_installs'),
     fence_types: Array.from(form.querySelectorAll('input[name="fence_types"]:checked')).map(x=>x.value),
     current_source: val('current_source'),
+    customer_source: val('current_source'),
     ads_before: val('ads_before'),
+    paid_for_ads_before: val('ads_before'),
     job_value: val('job_value'),
     ready_to_start: val('ready_to_start'),
     challenge: f.challenge.value.trim(),
